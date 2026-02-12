@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MELPUF | Le goût de l'excellence en Côte d'Ivoire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- Age Verification Overlay -->
+    <div id="age-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-black modal-bg">
+        <div class="bg-white p-8 rounded-3xl max-w-md w-full mx-4 text-center shadow-2xl">
+            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6 text-purple-600">
+                <i data-lucide="shield-check" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-4">Vérification de l'âge</h2>
+            <p class="text-slate-600 mb-8">Vous devez avoir au moins 18 ans pour accéder à MELPUF. La vente est strictement interdite aux mineurs en Côte d'Ivoire.</p>
+            <div class="flex gap-4">
+                <button onclick="confirmAge()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-xl transition duration-300">J'ai +18 ans</button>
+                <button onclick="exitSite()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-xl transition duration-300">Quitter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div id="order-modal" class="fixed inset-0 z-[110] hidden flex items-center justify-center modal-bg p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="p-6 border-b sticky top-0 bg-white z-10 flex justify-between items-center">
+                <h2 class="text-xl font-bold">Finaliser ma commande</h2>
+                <button onclick="closeOrderModal()" class="p-2 hover:bg-slate-100 rounded-full">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="selected-product-info" class="mb-6 p-4 bg-purple-50 rounded-2xl flex items-center gap-4 border border-purple-100">
+                    <!-- Contenu dynamique -->
+                </div>
+
+                <form id="order-form" class="space-y-4">
+                    <input type="hidden" id="form-product-name">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Nom Complet</label>
+                        <input type="text" id="cust-name" required placeholder="Ex: Jean Kouassi" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Numéro de Téléphone</label>
+                        <input type="tel" id="cust-phone" required placeholder="Ex: 07 10 94 31 01" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Commune / Quartier de livraison</label>
+                        <input type="text" id="cust-address" required placeholder="Ex: Cocody Angré" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Quantité</label>
+                            <input type="number" id="cust-qty" value="1" min="1" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Paiement</label>
+                            <select id="cust-payment" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none transition bg-white">
+                                <option value="Wave">Wave CI</option>
+                                <option value="Orange Money">Orange Money</option>
+                                <option value="Espèces">Espèces à la livraison</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 space-y-3">
+                        <button type="button" onclick="submitOrder()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 transition shadow-lg shadow-green-100">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            Valider sur WhatsApp
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-pink-500 rounded-lg flex items-center justify-center text-white font-black text-xl">M</div>
+                    <span class="text-2xl font-extrabold tracking-tighter text-slate-800">MELPUF</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-slate-600 hover:text-purple-600 font-medium transition">Accueil</a>
+                    <a href="#shop" class="text-slate-600 hover:text-purple-600 font-medium transition">Boutique</a>
+                    <a href="#contact" class="text-slate-600 hover:text-purple-600 font-medium transition">Contact</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="https://wa.me/2250710943101" class="flex items-center gap-2 bg-green-50 text-green-600 px-4 py-2 rounded-full font-bold text-sm">
+                        <i data-lucide="phone" class="w-4 h-4"></i> <span class="hidden sm:inline">+225 07 10 94 31 01</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 overflow-hidden bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2 text-center lg:text-left">
+                    <span class="inline-block py-1 px-3 rounded-full bg-purple-100 text-purple-700 text-sm font-bold mb-6 uppercase tracking-wider">Stock Abidjan disponible</span>
+                    <h1 class="text-5xl lg:text-7xl font-extrabold leading-tight mb-6">
+                        L'expérience <br/>
+                        <span class="gradient-text">Puff Premium.</span>
+                    </h1>
+                    <p class="text-lg text-slate-600 mb-10 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Découvrez une sélection exclusive de vapes jetables haute performance. Livraison express à Cocody, Riviera, Plateau et partout ailleurs.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
+                        <a href="#shop" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-10 rounded-2xl transition shadow-xl shadow-slate-200 flex items-center justify-center gap-2">
+                            Acheter maintenant <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        </a>
+                        <a href="https://wa.me/2250710943101" class="bg-white border border-slate-200 text-slate-700 font-bold py-4 px-10 rounded-2xl transition flex items-center justify-center gap-2">
+                            Contact direct
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:w-1/2 relative">
+                    <div class="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-indigo-50 rounded-full filter blur-3xl opacity-60"></div>
+                    <!-- Image de héros en ligne -->
+                    <img src= "puff 2.webp" alt="Vape Premium" class="relative w-full max-w-lg mx-auto drop-shadow-2xl rounded-[3rem] object-cover aspect-square transform rotate-2 hover:rotate-0 transition duration-700 shadow-2xl border-8 border-white">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Shop -->
+    <section id="shop" class="py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black mb-4">Notre Sélection</h2>
+                <div class="w-20 h-1.5 bg-purple-600 mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Product 1 -->
+                <div class="puff-card group bg-white rounded-[2.5rem] p-6 shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 flex flex-col">
+                    <div class="relative img-container rounded-3xl aspect-square mb-6 overflow-hidden flex items-center justify-center p-0">
+                        <img src="puff 3.webp" alt="Falcon JNR" class="product-img w-full h-full object-cover transition duration-500">
+                        <span class="absolute top-4 left-4 bg-purple-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow-md">FALCON JNR</span>
+                    </div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-2xl mb-1">Falcon Strawberry Kiwi</h3>
+                        <p class="text-slate-500 text-sm mb-4">16000 Puffs • Goût Intense • 2% Nicotine</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-2xl font-black text-slate-900">12.500 <span class="text-sm font-medium">FCFA</span></span>
+                        <button onclick="openOrderModal('Falcon Strawberry Kiwi', '12.500 FCFA', 'https://images.unsplash.com/photo-1510442431604-0997155ec224?w=100&auto=format')" class="bg-purple-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-slate-900 transition flex items-center gap-2">
+                            Commander
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="puff-card group bg-white rounded-[2.5rem] p-6 shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 flex flex-col">
+                    <div class="relative img-container rounded-3xl aspect-square mb-6 overflow-hidden flex items-center justify-center p-0">
+                        <img src="puff 2.webp" alt="flacon Oree Vmax" class="product-img w-full h-full object-cover transition duration-500">
+                        <span class="absolute top-4 left-4 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow-md">OREE VMAX</span>
+                    </div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-2xl mb-1">Oree Vmax Galaxy</h3>
+                        <p class="text-slate-500 text-sm mb-4">12000 Puffs • Design Galaxie • LED</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-2xl font-black text-slate-900">10.000 <span class="text-sm font-medium">FCFA</span></span>
+                        <button onclick="openOrderModal('Oree Vmax Galaxy', '10.000 FCFA', 'https://images.unsplash.com/photo-154433334d-8646f920f269?w=100&auto=format')" class="bg-purple-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-slate-900 transition flex items-center gap-2">
+                            Commander
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="puff-card group bg-white rounded-[2.5rem] p-6 shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 flex flex-col">
+                    <div class="relative img-container rounded-3xl aspect-square mb-6 overflow-hidden flex items-center justify-center p-0">
+                        <img src= "puff.webp" alt="Waspe Cool Mint" class="product-img w-full h-full object-cover transition duration-500">
+                        <span class="absolute top-4 left-4 bg-emerald-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow-md">WASPE</span>
+                    </div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-2xl mb-1">Waspe Cool Mint</h3>
+                        <p class="text-slate-500 text-sm mb-4">12000 Puffs • Menthe Glaciale • Airflow</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <span class="text-2xl font-black text-slate-900">9.500 <span class="text-sm font-medium">FCFA</span></span>
+                        <button onclick="openOrderModal('Waspe Cool Mint', '9.500 FCFA', 'https://images.unsplash.com/photo-1527137342181-19aab11a8ee1?w=100&auto=format')" class="bg-purple-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-slate-900 transition flex items-center gap-2">
+                            Commander
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Info -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-[2rem] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-2">Paiement Simple & Sécurisé</h3>
+                    <p class="text-slate-600">Nous acceptons Wave, Orange Money et le paiement à la livraison.</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex items-center gap-2">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xs">W</div>
+                        <span class="font-bold">Wave CI</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex items-center gap-2">
+                        <div class="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-xs">O</div>
+                        <span class="font-bold">Orange</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-slate-900 text-white pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
+                <div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 bg-gradient-to-tr from-indigo-600 to-pink-500 rounded flex items-center justify-center text-white font-black">M</div>
+                        <span class="text-2xl font-extrabold tracking-tighter">MELPUF CI</span>
+                    </div>
+                    <p class="text-slate-400 max-w-sm mb-6">La référence Puff en Côte d'Ivoire. Qualité garantie, prix compétitifs et livraison rapide sur Abidjan.</p>
+                </div>
+                <div class="text-left md:text-right">
+                    <h4 class="font-bold mb-6">Contactez-nous</h4>
+                    <p class="text-slate-400 mb-2">WhatsApp / Tel :</p>
+                    <a href="tel:+2250710943101" class="text-3xl font-black text-white hover:text-purple-400 transition">+225 07 10 94 31 01</a>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-white/10 text-center text-slate-500 text-xs">
+                <p>© 2024 MELPUF Côte d'Ivoire. La vente aux mineurs est interdite. La nicotine crée une forte dépendance.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        function confirmAge() {
+            document.getElementById('age-gate').classList.add('hidden');
+            localStorage.setItem('ageVerified', 'true');
+        }
+
+        function exitSite() {
+            window.location.href = "https://www.google.com";
+        }
+
+        window.onload = function() {
+            if (localStorage.getItem('ageVerified') === 'true') {
+                document.getElementById('age-gate').classList.add('hidden');
+            }
+        }
+
+        function openOrderModal(name, price, imgSrc) {
+            const modal = document.getElementById('order-modal');
+            const info = document.getElementById('selected-product-info');
+            document.getElementById('form-product-name').value = name;
+            
+            info.innerHTML = `
+                <img src="${imgSrc}" class="w-16 h-16 object-cover rounded-xl bg-white border border-slate-100">
+                <div>
+                    <p class="font-bold text-slate-900">${name}</p>
+                    <p class="text-purple-600 font-black">${price}</p>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function submitOrder() {
+            const product = document.getElementById('form-product-name').value;
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const address = document.getElementById('cust-address').value;
+            const qty = document.getElementById('cust-qty').value;
+            const payment = document.getElementById('cust-payment').value;
+
+            if(!name || !phone || !address) {
+                alert("Veuillez remplir tous les champs obligatoires svp.");
+                return;
+            }
+
+            const message = `*NOUVELLE COMMANDE MELPUF*\n\n` +
+                            `📦 *Produit:* ${product}\n` +
+                            `🔢 *Quantité:* ${qty}\n` +
+                            `👤 *Client:* ${name}\n` +
+                            `📞 *Contact:* ${phone}\n` +
+                            `📍 *Livraison:* ${address}\n` +
+                            `💰 *Paiement:* ${payment}\n\n` +
+                            `Bonjour, je souhaite commander cet article sur votre site !`;
+
+            const waNumber = "2250710943101";
+            const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+            
+            window.open(waUrl, '_blank');
+            closeOrderModal();
+        }
+    </script>
+</body>
+</html>
